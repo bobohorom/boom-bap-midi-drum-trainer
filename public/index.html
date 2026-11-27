@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOM BAP ORBIT — Jeu de Batterie MIDI 90 BPM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">90 BPM</div>
+        <div>
+          <h1>BOOM BAP ORBIT</h1>
+          <p class="subtitle">Jeu de rythme circulaire pour batterie électronique MIDI</p>
+        </div>
+      </div>
+
+      <div class="midi-status-bar">
+        <div class="midi-pill" id="midiStatusPill">
+          <span class="dot" id="midiDot"></span>
+          <span id="midiStatusText">Initialisation MIDI...</span>
+        </div>
+        <select id="midiInputSelect" class="select-control" title="Sélectionner l'entrée MIDI">
+          <option value="all">Toutes les entrées MIDI</option>
+        </select>
+        <button id="btnMidiConfig" class="btn btn-secondary" title="Configurer le mapping des pads MIDI">
+          Config Pads MIDI
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Panneau gauche : Pattern & Audio -->
+      <aside class="panel panel-left">
+        <section class="card">
+          <div class="card-header">
+            <h2>Pattern Boom Bap</h2>
+            <span class="tag" id="patternDifficulty">Classique</span>
+          </div>
+          <label class="field-label" for="patternSelect">Groove à jouer</label>
+          <select id="patternSelect" class="select-control full-width"></select>
+          <p id="patternDescription" class="muted-desc"></p>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="bpmSlider">Tempo</label>
+              <div class="value-with-reset">
+                <span class="mono-val" id="bpmValue">90 BPM</span>
+                <button id="btnResetBpm" class="btn-mini" title="Revenir à 90 BPM">90</button>
+              </div>
+            </div>
+            <input type="range" id="bpmSlider" min="60" max="130" value="90" step="1" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="swingSlider">Swing MPC (16e notes)</label>
+              <span class="mono-val" id="swingValue">56%</span>
+            </div>
+            <input type="range" id="swingSlider" min="50" max="64" value="56" step="1" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="offsetSlider">Calibration latence MIDI</label>
+              <span class="mono-val" id="offsetValue">0 ms</span>
+            </div>
+            <input type="range" id="offsetSlider" min="-60" max="60" value="0" step="2" />
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Audio & Ambiance</h2>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Métronome (clic temps)</span>
+              <input type="checkbox" id="toggleMetronome" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Décompte 4 temps (Count-in)</span>
+              <input type="checkbox" id="toggleCountIn" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Son batterie navigateur</span>
+              <input type="checkbox" id="toggleKitAudio" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Son guide du pattern (auto)</span>
+              <input type="checkbox" id="toggleGuideAudio" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Nappe Lo-Fi / Basse Boom Bap</span>
+              <input type="checkbox" id="toggleBacking" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Rotation horaire (sinon anti-horaire)</span>
+              <input type="checkbox" id="toggleClockwise" checked />
+            </label>
+          </div>
+        </section>
+
+        <section class="card legend-card">
+          <div class="card-header">
+            <h2>Cercles & Clavier Test</h2>
+            <span class="muted-small">Intérieur → Extérieur</span>
+          </div>
+          <div class="lane-legend" id="laneLegend"></div>
+        </section>
+      </aside>
+
+      <!-- Scène centrale : Cercles Imbriqués -->
+      <section class="stage-section">
+        <div class="transport-bar">
+          <button id="btnPlayPause" class="btn btn-primary btn-large">
+            ▶ Démarrer
+          </button>
+          <button id="btnStop" class="btn btn-secondary">
+            ■ Stop / Reset
+          </button>
+          <div class="hud-inline">
+            <div class="hud-chip">
+              <span class="hud-label">MESURE</span>
+              <span class="hud-num" id="hudBar">1</span>
+            </div>
+            <div class="hud-chip">
+              <span class="hud-label">TEMPS</span>
+              <span class="hud-num" id="hudBeat">1 / 4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="orbitCanvas"></canvas>
+        </div>
+
+        <div class="midi-monitor">
+          <span class="monitor-label">Signal MIDI reçu :</span>
+          <span class="monitor-val" id="lastMidiMonitor">En attente d'une frappe (batterie MIDI ou touches Espace / F / J / K)...</span>
+        </div>
+      </section>
+
+      <!-- Panneau droit : Score & Précision -->
+      <aside class="panel panel-right">
+        <section class="card score-card">
+          <div class="card-header">
+            <h2>Performance</h2>
+            <span class="tag tag-gold" id="rankBadge">POCKET</span>
+          </div>
+
+          <div class="score-big">
+            <div class="score-label">SCORE</div>
+            <div class="score-number" id="statScore">0</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val" id="statCombo">0</div>
+              <div class="stat-lbl">Combo</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statMaxCombo">0</div>
+              <div class="stat-lbl">Max Combo</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statAccuracy">100%</div>
+              <div class="stat-lbl">Précision</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statMultiplier">x1</div>
+              <div class="stat-lbl">Multiplicateur</div>
+            </div>
+          </div>
+
+          <div class="timing-meter">
+            <div class="timing-meter-labels">
+              <span>TÔT (-100ms)</span>
+              <span>POCKET (0ms)</span>
+              <span>TARD (+100ms)</span>
+            </div>
+            <div class="timing-track">
+              <div class="timing-center-zone"></div>
+              <div class="timing-needle" id="timingNeedle"></div>
+            </div>
+            <div class="timing-avg" id="timingAvgText">Décalage moyen : -- ms</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Détails des frappes</h2>
+          </div>
+          <div class="judgment-breakdown">
+            <div class="jb-row jb-perfect">
+              <span>PERFECT (±35 ms)</span>
+              <span class="mono-val" id="countPerfect">0</span>
+            </div>
+            <div class="jb-row jb-great">
+              <span>GREAT (±75 ms)</span>
+              <span class="mono-val" id="countGreat">0</span>
+            </div>
+            <div class="jb-row jb-ok">
+              <span>OK (±115 ms)</span>
+              <span class="mono-val" id="countOk">0</span>
+            </div>
+            <div class="jb-row jb-miss">
+              <span>RATÉ (MISS)</span>
+              <span class="mono-val" id="countMiss">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card help-card">
+          <div class="card-header">
+            <h2>Comment jouer</h2>
+          </div>
+          <ul class="tips-list">
+            <li>Branchez votre batterie électronique en USB-MIDI (Chrome / Edge recommandé).</li>
+            <li>Chaque cercle correspond à un élément. Les logos tournent au tempo <strong>90 BPM</strong>.</li>
+            <li>Frappez l'élément quand son logo traverse le <strong>faisceau lumineux en haut (12h)</strong>.</li>
+            <li>Si un pad déclenche un autre numéro de note, utilisez <strong>Config Pads MIDI</strong>.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal Config MIDI Learn -->
+  <div id="midiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="midiModalTitle">
+    <div class="modal-backdrop" id="midiModalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="midiModalTitle">Configuration des Pads MIDI</h2>
+        <button id="btnCloseModal" class="btn-icon" aria-label="Fermer">✕</button>
+      </div>
+      <p class="muted-desc">
+        Cliquez sur <strong>Apprendre</strong> puis frappez le pad correspondant sur votre batterie électronique. Vous pouvez associer plusieurs notes (ex. caisse claire + rimshot) à un même cercle.
+      </p>
+
+      <div class="preset-bar">
+        <span>Préréglages rapides :</span>
+        <button class="btn btn-secondary btn-sm" data-preset="gm">General MIDI / Standard</button>
+        <button class="btn btn-secondary btn-sm" data-preset="roland">Roland V-Drums</button>
+        <button class="btn btn-secondary btn-sm" data-preset="alesis">Alesis Nitro / Surge</button>
+      </div>
+
+      <div id="midiMappingRows" class="mapping-rows"></div>
+
+      <div class="modal-footer">
+        <span class="muted-small" id="modalLearnStatus">Prêt.</span>
+        <button id="btnDoneModal" class="btn btn-primary">Terminer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

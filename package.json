@@ -1,0 +1,17 @@
+{
+  "name": "boom-bap-midi-drum-trainer",
+  "version": "1.0.0",
+  "description": "Jeu de rythme Boom Bap 90 BPM pour batterie électronique MIDI avec cercles imbriqués rotatifs.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "midi",
+    "drums",
+    "boom-bap",
+    "rhythm-game",
+    "web-midi"
+  ],
+  "license": "MIT"
+}

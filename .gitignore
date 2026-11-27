@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+AGENTS.md
+python_version/.venv/
+python_version/.pytest_cache/
+python_version/**/__pycache__/
+python_version/**/*.pyc
