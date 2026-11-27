@@ -1,5 +1,7 @@
 # BOOM BAP ORBIT — Jeu de Batterie MIDI 90 BPM
 
+<img width="1907" height="1130" alt="Screenshot 2026-11-27 125535" src="https://github.com/user-attachments/assets/da9bfd18-f11f-48f0-9a66-6b02f16cef1c" />
+
 Jeu de rythme circulaire temps réel pour batterie électronique connectée en **USB-MIDI**, conçu autour de grooves **Boom Bap à 90 BPM**.  
 Chaque élément de batterie dispose de son propre cercle concentrique dans lequel les logos correspondants tournent au tempo et doivent être frappés lorsqu'ils traversent le faisceau lumineux en haut (**12h**).
 
