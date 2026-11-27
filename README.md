@@ -5,9 +5,9 @@
 Jeu de rythme circulaire temps réel pour batterie électronique connectée en **USB-MIDI**, conçu autour de grooves **Boom Bap à 90 BPM**.  
 Chaque élément de batterie dispose de son propre cercle concentrique dans lequel les logos correspondants tournent au tempo et doivent être frappés lorsqu'ils traversent le faisceau lumineux en haut (**12h**).
 
-**[🎮 Essayer la démo en ligne](https://bobohorom.github.io/boom-bap-midi-drum-trainer/)**
+**[🎮 Ouvrir la démo en ligne](https://bobohorom.github.io/boom-bap-midi-drum-trainer/)** (après activation de GitHub Pages)
 
-La démo est servie par GitHub Pages à partir de `public/` et déployée automatiquement après chaque modification de cette version web. Ouvrez-la dans Chrome ou Edge pour utiliser le Web MIDI.
+Pour la première publication, activez GitHub Pages dans **Settings > Pages > Build and deployment > Source : GitHub Actions**. Le workflow `.github/workflows/deploy-pages.yml` publie alors le contenu de `public/` et redéploie automatiquement les changements de la version web. Ouvrez la démo dans Chrome ou Edge pour utiliser le Web MIDI.
 
 ---
 
